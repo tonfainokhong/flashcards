@@ -3,7 +3,11 @@ import type { Deck } from '../../types/schema';
 import storage from '../../storage';
 import ConfirmDialog from '../../components/ConfirmDialog';
 
-export default function DeckList() {
+interface DeckListProps {
+  onSelectDeck: (deckId: string) => void;
+}
+
+export default function DeckList({ onSelectDeck }: DeckListProps) {
   const [decks, setDecks] = useState<Deck[]>([]);
   const [newDeckName, setNewDeckName] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -130,7 +134,12 @@ export default function DeckList() {
                 </div>
               ) : (
                 <>
-                  <span className="text-sm font-medium">{deck.name}</span>
+                  <button
+                    onClick={() => onSelectDeck(deck.id)}
+                    className="text-sm font-medium text-left hover:underline"
+                  >
+                    {deck.name}
+                  </button>
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleRenameStart(deck)}
