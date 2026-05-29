@@ -4,7 +4,7 @@ import { NotImplemented, type StorageProvider } from '../StorageProvider';
 
 const DB_NAME = 'cachito-flashcards';
 const DB_VERSION = 1;
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 interface CachitoDB {
   decks: { key: string; value: Deck };
@@ -13,8 +13,8 @@ interface CachitoDB {
   meta: { key: string; value: SyncMeta | { schemaVersion: number } };
 }
 
-function getDb(): Promise<IDBPDatabase<CachitoDB>> {
-  return openDB<CachitoDB>(DB_NAME, DB_VERSION, {
+async function getDb(): Promise<IDBPDatabase<CachitoDB>> {
+  const db = await openDB<CachitoDB>(DB_NAME, DB_VERSION, {
     upgrade(db) {
       db.createObjectStore('decks', { keyPath: 'id' });
 
@@ -32,6 +32,13 @@ function getDb(): Promise<IDBPDatabase<CachitoDB>> {
       );
     },
   });
+
+  const stored = await db.get('meta', 'schemaVersion') as { schemaVersion: number } | undefined;
+  if (stored && stored.schemaVersion < SCHEMA_VERSION) {
+    await db.put('meta', { schemaVersion: SCHEMA_VERSION }, 'schemaVersion');
+  }
+
+  return db;
 }
 
 export class IdbStorageProvider implements StorageProvider {
@@ -109,20 +116,27 @@ export class IdbStorageProvider implements StorageProvider {
     await tx.done;
   }
 
-  // --- Review logs (later milestone) ---
+  // --- Review logs (M3) ---
 
-  async createReviewLog(_log: ReviewLog): Promise<void> {
-    throw new NotImplemented('createReviewLog');
+  async createReviewLog(log: ReviewLog): Promise<void> {
+    const db = await getDb();
+    await db.add('reviewLogs', log);
   }
 
-  async getReviewLogsByCard(_cardId: string): Promise<ReviewLog[]> {
-    throw new NotImplemented('getReviewLogsByCard');
+  async getReviewLogsByCard(cardId: string): Promise<ReviewLog[]> {
+    const db = await getDb();
+    return db.getAllFromIndex('reviewLogs', 'byCard', cardId);
   }
 
-  // --- Due cards (later milestone) ---
+  // --- Due cards (M3) ---
 
-  async getDueCards(_deckId: string): Promise<Card[]> {
-    throw new NotImplemented('getDueCards');
+  async getDueCards(deckId: string): Promise<Card[]> {
+    const db = await getDb();
+    const cards = await db.getAllFromIndex('cards', 'byDeck', deckId);
+    const now = new Date();
+    return cards
+      .filter((c) => new Date(c.fsrs.due) <= now)
+      .sort((a, b) => new Date(a.fsrs.due).getTime() - new Date(b.fsrs.due).getTime());
   }
 
   // --- Sync meta (later milestone) ---

@@ -7,6 +7,7 @@ import CardForm from './CardForm';
 interface CardListProps {
   deckId: string;
   onBack: () => void;
+  onStudy: () => void;
 }
 
 const TYPE_LABELS: Record<Card['type'], string> = {
@@ -14,13 +15,16 @@ const TYPE_LABELS: Record<Card['type'], string> = {
   scenario: 'Scenario',
   theory_map: 'Theory Map',
   confusable_pair: 'Confusable Pair',
+  fact_stat: 'Fact / Stat',
+  sequence: 'Sequence',
 };
 
 function cardPreview(card: Card): string {
-  return card.front.length > 80 ? card.front.slice(0, 80) + '…' : card.front;
+  const text = card.type === 'sequence' ? card.title : card.front;
+  return text.length > 80 ? text.slice(0, 80) + '…' : text;
 }
 
-export default function CardList({ deckId, onBack }: CardListProps) {
+export default function CardList({ deckId, onBack, onStudy }: CardListProps) {
   const [deck, setDeck] = useState<Deck | null>(null);
   const [cards, setCards] = useState<Card[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -81,12 +85,20 @@ export default function CardList({ deckId, onBack }: CardListProps) {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">{deck?.name ?? 'Loading…'}</h1>
         {!showForm && (
-          <button
-            onClick={() => { setEditingCard(undefined); setShowForm(true); }}
-            className="px-4 py-2 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
-          >
-            Add card
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={onStudy}
+              className="px-4 py-2 text-sm rounded border border-blue-600 text-blue-600 hover:bg-blue-50"
+            >
+              Study
+            </button>
+            <button
+              onClick={() => { setEditingCard(undefined); setShowForm(true); }}
+              className="px-4 py-2 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+            >
+              Add card
+            </button>
+          </div>
         )}
       </div>
 
