@@ -2,6 +2,8 @@
 
 Personal, single-user psychology flashcard web app. Full spec: `PRD_AND_SCHEMA.md` (read it; it wins over anything here on conflict).
 
+> STATUS: M1 (storage + deck CRUD) and M2 (original four card-type forms) are already built. The `fact_stat` and `sequence` types are an ADDITIVE amendment, see PRD §12. Do not regenerate M1/M2 code. Bump schemaVersion 1→2 non-destructively.
+
 ## Stack (locked)
 - React + TypeScript + Vite
 - Tailwind for styling
@@ -12,7 +14,7 @@ Personal, single-user psychology flashcard web app. Full spec: `PRD_AND_SCHEMA.m
 
 ## Non-negotiable rules
 - NEVER hand-write a spaced-repetition algorithm. Use `ts-fsrs`.
-- ONE `Card` entity with a `type` discriminator (`definition` | `scenario` | `theory_map` | `confusable_pair`). Not four separate entities.
+- ONE `Card` entity with a `type` discriminator (`definition` | `scenario` | `theory_map` | `confusable_pair` | `fact_stat` | `sequence`). Not separate entities per type.
 - Local-first: reads/writes hit local IndexedDB first; cloud is background backup. ALL persistence AND sync go through the single storage module. UI/FSRS code never touches IndexedDB or the Supabase SDK directly.
 - Single owner account only (protects the backup). Passwordless/Google sign-in. Never write or store passwords in code. Supabase URL + anon key in env vars only; never hard-code secrets; never put service-role keys in the front end.
 - Sync never blocks the UI or deletes local data; conflicts resolve last-write-wins by `updatedAt`.

@@ -1,6 +1,6 @@
 // §8 types verbatim from PRD_AND_SCHEMA.md
 
-export type CardType = "definition" | "scenario" | "theory_map" | "confusable_pair";
+export type CardType = "definition" | "scenario" | "theory_map" | "confusable_pair" | "fact_stat" | "sequence";
 
 export interface FsrsState {
   due: string;
@@ -57,11 +57,34 @@ export interface ConfusablePairCard extends CardBase {
   explanation: string;
 }
 
+export interface FactStatCard extends CardBase {
+  type: "fact_stat";
+  front: string;
+  value: string;
+  note?: string;
+  inSet?: boolean;
+  setLabel?: string;
+  siblingValues?: number[];
+}
+
+export interface SequenceStep {
+  label: string;
+  range?: string;
+}
+
+export interface SequenceCard extends CardBase {
+  type: "sequence";
+  title: string;
+  steps: SequenceStep[];
+}
+
 export type Card =
   | DefinitionCard
   | ScenarioCard
   | TheoryMapCard
-  | ConfusablePairCard;
+  | ConfusablePairCard
+  | FactStatCard
+  | SequenceCard;
 
 export interface Deck {
   id: string;
