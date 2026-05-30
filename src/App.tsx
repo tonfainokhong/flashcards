@@ -25,22 +25,22 @@ export default function App() {
 
   if (auth === null) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-sm text-gray-500">Loading…</p>
+      <div className="min-h-screen bg-cream flex items-center justify-center">
+        <p className="text-sm text-ink-faint">Loading…</p>
       </div>
     );
   }
 
   if (!auth.signedIn && !skippedSignIn) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-cream">
         <SignIn onSkip={() => setSkippedSignIn(true)} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-cream">
       <SyncStatusBar />
       {view.kind === 'decks' && (
         <DeckList onSelectDeck={(id) => setView({ kind: 'cards', deckId: id })} />

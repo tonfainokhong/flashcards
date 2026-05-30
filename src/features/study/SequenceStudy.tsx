@@ -64,31 +64,31 @@ export default function SequenceStudy({
 
   return (
     <div>
-      <div className="border border-gray-200 rounded p-6 mb-6">
-        <p className="text-base font-medium mb-4">{card.title}</p>
-        <p className="text-xs text-gray-400 mb-3">
+      <div className="bg-white border border-line-soft rounded-md shadow-md p-8 mb-6">
+        <p className="text-base font-heading font-semibold text-ink mb-4">{card.title}</p>
+        <p className="text-caption text-ink-faint mb-3">
           {submitted ? 'Results' : 'Arrange in correct order'}
         </p>
 
         <div className="space-y-2">
           {order.map((step, i) => {
-            let style = 'flex items-center gap-2 px-4 py-3 text-sm rounded border ';
+            let style = 'flex items-center gap-3 px-4 py-3 text-sm rounded-sm border transition-colors ';
             if (!submitted) {
-              style += 'border-gray-300';
+              style += 'border-line bg-white text-ink';
             } else if (positionResults[i]) {
-              style += 'border-green-500 bg-green-50';
+              style += 'border-success bg-success-bg text-ink';
             } else {
-              style += 'border-red-500 bg-red-50';
+              style += 'border-danger bg-danger-bg text-ink';
             }
 
             return (
               <div key={`${step.label}-${i}`} className={style}>
-                <span className="text-xs text-gray-400 w-5 text-right shrink-0">
+                <span className="text-caption text-ink-faint w-5 text-right shrink-0">
                   {i + 1}
                 </span>
                 <span className="flex-1">{step.label}</span>
                 {submitted && (
-                  <span className="text-xs text-gray-500 shrink-0">
+                  <span className="text-caption text-ink-soft shrink-0">
                     {card.steps[i].range ?? ''}
                   </span>
                 )}
@@ -98,7 +98,7 @@ export default function SequenceStudy({
                       type="button"
                       onClick={() => moveStep(i, -1)}
                       disabled={i === 0}
-                      className="px-1.5 py-0.5 text-xs border border-gray-300 rounded disabled:opacity-30"
+                      className="px-1.5 py-0.5 text-caption border border-line rounded-sm text-ink-soft disabled:opacity-30 hover:bg-cream-deep transition-colors"
                     >
                       &uarr;
                     </button>
@@ -106,7 +106,7 @@ export default function SequenceStudy({
                       type="button"
                       onClick={() => moveStep(i, 1)}
                       disabled={i === order.length - 1}
-                      className="px-1.5 py-0.5 text-xs border border-gray-300 rounded disabled:opacity-30"
+                      className="px-1.5 py-0.5 text-caption border border-line rounded-sm text-ink-soft disabled:opacity-30 hover:bg-cream-deep transition-colors"
                     >
                       &darr;
                     </button>
@@ -118,8 +118,8 @@ export default function SequenceStudy({
         </div>
 
         {submitted && (
-          <div className="mt-4 pt-4 border-t border-gray-200">
-            <p className="text-sm font-medium">
+          <div className="mt-6 pt-6 border-t border-line-soft">
+            <p className={`text-sm font-medium ${positionResults.every(Boolean) ? 'text-success' : 'text-danger'}`}>
               {positionResults.every(Boolean)
                 ? 'All correct'
                 : `${positionResults.filter(Boolean).length} of ${positionResults.length} correct`}
@@ -131,14 +131,14 @@ export default function SequenceStudy({
       {!submitted ? (
         <button
           onClick={handleSubmit}
-          className="w-full py-3 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+          className="w-full py-3 text-sm rounded-sm bg-primary text-white hover:bg-primary-hover active:bg-primary-active transition-colors"
         >
           Submit
         </button>
       ) : (
         <button
           onClick={onDone}
-          className="w-full py-3 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+          className="w-full py-3 text-sm rounded-sm bg-primary text-white hover:bg-primary-hover transition-colors"
         >
           Next
         </button>

@@ -32,22 +32,22 @@ export default function SyncStatusBar() {
   };
 
   const statusColor: Record<SyncStatus, string> = {
-    idle: 'text-green-600',
-    syncing: 'text-blue-600',
-    pending: 'text-amber-600',
-    error: 'text-red-600',
-    offline: 'text-gray-500',
+    idle: 'text-success',
+    syncing: 'text-primary',
+    pending: 'text-warn',
+    error: 'text-danger',
+    offline: 'text-ink-faint',
   };
 
   return (
-    <div className="flex items-center justify-between px-4 py-2 border-b border-gray-200 text-xs">
+    <div className="flex items-center justify-between px-4 py-2 border-b border-line-soft bg-cream-deep text-caption">
       <div className="flex items-center gap-3">
-        <span className="text-gray-500">{auth.email}</span>
+        <span className="text-ink-soft">{auth.email}</span>
         <span className={statusColor[syncStatus]}>{statusText[syncStatus]}</span>
         {(syncStatus === 'error' || syncStatus === 'pending') && (
           <button
             onClick={handleRetrySync}
-            className="text-blue-600 hover:underline"
+            className="text-primary hover:text-primary-hover transition-colors"
           >
             Retry
           </button>
@@ -55,7 +55,7 @@ export default function SyncStatusBar() {
       </div>
       <button
         onClick={handleSignOut}
-        className="text-gray-400 hover:text-gray-600"
+        className="text-ink-faint hover:text-ink-soft transition-colors"
       >
         Sign out
       </button>

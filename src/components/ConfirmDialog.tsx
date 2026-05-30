@@ -32,21 +32,21 @@ export default function ConfirmDialog({
     <dialog
       ref={dialogRef}
       onClose={onCancel}
-      className="rounded-lg p-0 backdrop:bg-black/40"
+      className="rounded-lg p-0 backdrop:bg-ink/40 shadow-lg"
     >
-      <div className="p-6 max-w-sm">
-        <h2 className="text-lg font-semibold mb-2">{title}</h2>
-        <p className="text-sm text-gray-600 mb-6">{message}</p>
+      <div className="p-6 max-w-sm bg-white rounded-lg">
+        <h2 className="text-h3 font-heading font-semibold text-ink mb-2">{title}</h2>
+        <p className="text-sm text-ink-soft mb-6">{message}</p>
         <div className="flex justify-end gap-3">
           <button
             onClick={onCancel}
-            className="px-4 py-2 text-sm rounded border border-gray-300 hover:bg-gray-50"
+            className="px-4 py-2 text-sm rounded-sm border border-line text-ink-soft hover:bg-cream-deep transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-2 text-sm rounded bg-red-600 text-white hover:bg-red-700"
+            className="px-4 py-2 text-sm rounded-sm bg-danger text-white hover:bg-danger/90 transition-colors"
           >
             {confirmLabel}
           </button>

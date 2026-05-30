@@ -12,11 +12,11 @@ interface StudySessionProps {
 
 type SessionPhase = 'loading' | 'front' | 'revealed' | 'done' | 'empty';
 
-const RATING_BUTTONS: { label: string; rating: FsrsRating }[] = [
-  { label: 'Again', rating: FsrsRating.Again },
-  { label: 'Hard', rating: FsrsRating.Hard },
-  { label: 'Good', rating: FsrsRating.Good },
-  { label: 'Easy', rating: FsrsRating.Easy },
+const RATING_BUTTONS: { label: string; rating: FsrsRating; colorClass: string }[] = [
+  { label: 'Again', rating: FsrsRating.Again, colorClass: 'bg-rating-again hover:bg-rating-again/90' },
+  { label: 'Hard', rating: FsrsRating.Hard, colorClass: 'bg-rating-hard hover:bg-rating-hard/90' },
+  { label: 'Good', rating: FsrsRating.Good, colorClass: 'bg-rating-good hover:bg-rating-good/90' },
+  { label: 'Easy', rating: FsrsRating.Easy, colorClass: 'bg-rating-easy hover:bg-rating-easy/90' },
 ];
 
 function formatDuration(ms: number): string {
@@ -93,19 +93,19 @@ export default function StudySession({ deckId, onExit }: StudySessionProps) {
 
   if (phase === 'loading') {
     return (
-      <div className="max-w-xl mx-auto p-6">
-        <p className="text-sm text-gray-500">Loading study session…</p>
+      <div className="max-w-xl mx-auto px-6 py-8">
+        <p className="text-sm text-ink-faint">Loading study session…</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-xl mx-auto p-6">
+    <div className="max-w-xl mx-auto px-6 py-8">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">{deck?.name ?? 'Study'}</h1>
+        <h1 className="text-h1 font-heading font-semibold text-ink">{deck?.name ?? 'Study'}</h1>
         <button
           onClick={onExit}
-          className="px-4 py-2 text-sm rounded border border-gray-300 hover:bg-gray-50"
+          className="px-4 py-2 text-sm rounded-sm border border-line text-ink-soft hover:bg-cream-deep transition-colors"
         >
           Exit study
         </button>
@@ -116,7 +116,7 @@ export default function StudySession({ deckId, onExit }: StudySessionProps) {
 
       {(phase === 'front' || phase === 'revealed') && current && (
         <>
-          <p className="text-xs text-gray-400 mb-4">
+          <p className="text-caption text-ink-faint mb-4">
             {queue.length} card{queue.length !== 1 ? 's' : ''} remaining
           </p>
           {current.type === 'confusable_pair' ? (
@@ -157,14 +157,14 @@ function EmptyState({
     : null;
 
   return (
-    <div className="text-center py-12">
-      <p className="text-lg font-medium mb-2">Nothing due right now</p>
+    <div className="text-center py-16">
+      <p className="text-h3 font-heading font-semibold text-ink mb-2">Nothing due right now</p>
       {timeUntil && (
-        <p className="text-sm text-gray-500">Next review in {timeUntil}</p>
+        <p className="text-sm text-ink-soft">Next review in {timeUntil}</p>
       )}
       <button
         onClick={onExit}
-        className="mt-6 px-4 py-2 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+        className="mt-8 px-6 py-2 text-sm rounded-sm bg-primary text-white hover:bg-primary-hover transition-colors"
       >
         Back to deck
       </button>
@@ -180,14 +180,14 @@ function DoneSummary({
   onExit: () => void;
 }) {
   return (
-    <div className="text-center py-12">
-      <p className="text-lg font-medium mb-2">Session complete</p>
-      <p className="text-sm text-gray-500">
+    <div className="text-center py-16">
+      <p className="text-h3 font-heading font-semibold text-ink mb-2">Session complete</p>
+      <p className="text-sm text-ink-soft">
         You reviewed {reviewed} card{reviewed !== 1 ? 's' : ''}.
       </p>
       <button
         onClick={onExit}
-        className="mt-6 px-4 py-2 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+        className="mt-8 px-6 py-2 text-sm rounded-sm bg-primary text-white hover:bg-primary-hover transition-colors"
       >
         Back to deck
       </button>
@@ -210,7 +210,7 @@ function CardStudyView({
 
   return (
     <div>
-      <div className="border border-gray-200 rounded p-6 mb-6">
+      <div className="bg-white border border-line-soft rounded-md shadow-md p-8 mb-6">
         {isFactStat ? (
           <FactStatFront card={card} revealed={revealed} />
         ) : (
@@ -221,17 +221,17 @@ function CardStudyView({
       {!revealed ? (
         <button
           onClick={onReveal}
-          className="w-full py-3 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+          className="w-full py-3 text-sm rounded-sm bg-primary text-white hover:bg-primary-hover active:bg-primary-active transition-colors"
         >
           {isFactStat ? 'Reveal' : 'Show answer'}
         </button>
       ) : (
         <div className="grid grid-cols-4 gap-2">
-          {RATING_BUTTONS.map(({ label, rating }) => (
+          {RATING_BUTTONS.map(({ label, rating, colorClass }) => (
             <button
               key={label}
               onClick={() => onRate(rating)}
-              className="py-3 text-sm rounded border border-gray-300 hover:bg-gray-50"
+              className={`py-3 text-sm rounded-sm text-white transition-colors ${colorClass}`}
             >
               {label}
             </button>
@@ -246,10 +246,10 @@ function FlipFront({ card, revealed }: { card: Card; revealed: boolean }) {
   if (card.type === 'confusable_pair' || card.type === 'fact_stat' || card.type === 'sequence') return null;
   return (
     <>
-      <p className="text-base">{card.front}</p>
+      <p className="text-base text-ink leading-normal">{card.front}</p>
       {revealed && (
-        <div className="mt-4 pt-4 border-t border-gray-200">
-          <p className="text-base">{card.back}</p>
+        <div className="mt-6 pt-6 border-t border-line-soft">
+          <p className="text-base text-ink leading-normal">{card.back}</p>
         </div>
       )}
     </>
@@ -260,11 +260,14 @@ function FactStatFront({ card, revealed }: { card: Card; revealed: boolean }) {
   if (card.type !== 'fact_stat') return null;
   return (
     <>
-      <p className="text-base">
-        {card.front}: <span className="font-mono">{revealed ? card.value : '____'}</span>
+      <p className="text-base text-ink leading-normal">
+        {card.front}:{' '}
+        <span className={`font-mono ${revealed ? 'text-primary font-semibold' : 'bg-blush px-2 py-0.5 rounded-sm'}`}>
+          {revealed ? card.value : '____'}
+        </span>
       </p>
       {revealed && card.note && (
-        <p className="mt-2 text-sm text-gray-500">{card.note}</p>
+        <p className="mt-3 text-sm text-ink-soft">{card.note}</p>
       )}
     </>
   );

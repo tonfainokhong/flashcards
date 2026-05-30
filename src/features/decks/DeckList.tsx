@@ -73,10 +73,10 @@ export default function DeckList({ onSelectDeck }: DeckListProps) {
   };
 
   return (
-    <div className="max-w-xl mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-6">Decks</h1>
+    <div className="max-w-xl mx-auto px-6 py-8">
+      <h1 className="text-h1 font-heading font-semibold text-ink mb-8">Decks</h1>
 
-      <div className="flex gap-2 mb-6">
+      <div className="flex gap-2 mb-8">
         <input
           type="text"
           value={newDeckName}
@@ -85,25 +85,27 @@ export default function DeckList({ onSelectDeck }: DeckListProps) {
             if (e.key === 'Enter') handleCreate();
           }}
           placeholder="New deck name"
-          className="flex-1 px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="flex-1 px-4 py-2 border border-line rounded-sm text-sm bg-white text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <button
           onClick={handleCreate}
           disabled={!newDeckName.trim()}
-          className="px-4 py-2 text-sm rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-4 py-2 text-sm rounded-sm bg-primary text-white hover:bg-primary-hover active:bg-primary-active disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           New deck
         </button>
       </div>
 
       {decks.length === 0 ? (
-        <p className="text-sm text-gray-500">No decks yet. Create one above.</p>
+        <div className="text-center py-12">
+          <p className="text-sm text-ink-faint">No decks yet. Create one above.</p>
+        </div>
       ) : (
         <ul className="space-y-2">
           {decks.map((deck) => (
             <li
               key={deck.id}
-              className="flex items-center justify-between p-3 border border-gray-200 rounded"
+              className="flex items-center justify-between p-4 bg-oat border border-line-soft rounded-md shadow-sm hover:shadow-md transition-shadow"
             >
               {editingId === deck.id ? (
                 <div className="flex gap-2 flex-1">
@@ -116,18 +118,18 @@ export default function DeckList({ onSelectDeck }: DeckListProps) {
                       if (e.key === 'Escape') handleRenameCancel();
                     }}
                     autoFocus
-                    className="flex-1 px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="flex-1 px-3 py-1 border border-line rounded-sm text-sm bg-white text-ink focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                   <button
                     onClick={handleRenameConfirm}
                     disabled={!editingName.trim()}
-                    className="px-3 py-1 text-xs rounded bg-green-600 text-white hover:bg-green-700 disabled:opacity-50"
+                    className="px-3 py-1 text-xs rounded-sm bg-success text-white hover:bg-success/90 disabled:opacity-50 transition-colors"
                   >
                     Save
                   </button>
                   <button
                     onClick={handleRenameCancel}
-                    className="px-3 py-1 text-xs rounded border border-gray-300 hover:bg-gray-50"
+                    className="px-3 py-1 text-xs rounded-sm border border-line text-ink-soft hover:bg-cream-deep transition-colors"
                   >
                     Cancel
                   </button>
@@ -136,20 +138,20 @@ export default function DeckList({ onSelectDeck }: DeckListProps) {
                 <>
                   <button
                     onClick={() => onSelectDeck(deck.id)}
-                    className="text-sm font-medium text-left hover:underline"
+                    className="text-sm font-medium text-ink text-left hover:text-primary transition-colors"
                   >
                     {deck.name}
                   </button>
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleRenameStart(deck)}
-                      className="px-3 py-1 text-xs rounded border border-gray-300 hover:bg-gray-50"
+                      className="px-3 py-1 text-xs rounded-sm border border-line text-ink-soft hover:bg-cream-deep transition-colors"
                     >
                       Rename
                     </button>
                     <button
                       onClick={() => setDeleteTarget(deck)}
-                      className="px-3 py-1 text-xs rounded border border-red-300 text-red-600 hover:bg-red-50"
+                      className="px-3 py-1 text-xs rounded-sm border border-danger/40 text-danger hover:bg-danger-bg transition-colors"
                     >
                       Delete
                     </button>

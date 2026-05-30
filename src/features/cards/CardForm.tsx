@@ -18,6 +18,10 @@ const TYPE_LABELS: Record<CardType, string> = {
   sequence: 'Sequence',
 };
 
+const inputClass =
+  'w-full px-4 py-2 border border-line rounded-sm text-sm bg-white text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-primary';
+const labelClass = 'block text-sm font-medium text-ink mb-1';
+
 export default function CardForm({ deckId, existingCard, onSave, onCancel }: CardFormProps) {
   const isEdit = !!existingCard;
 
@@ -44,7 +48,6 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
   );
   const [correctError, setCorrectError] = useState('');
 
-  // Fact-stat fields
   const [value, setValue] = useState(
     existingCard?.type === 'fact_stat' ? existingCard.value : '',
   );
@@ -64,7 +67,6 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
   );
   const [sumWarning, setSumWarning] = useState('');
 
-  // Sequence fields
   const [title, setTitle] = useState(
     existingCard?.type === 'sequence' ? existingCard.title : '',
   );
@@ -193,14 +195,16 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium mb-1">Type</label>
+        <label className={labelClass}>Type</label>
         {isEdit ? (
-          <span className="text-sm">{TYPE_LABELS[type]}</span>
+          <span className="inline-block text-sm text-accent font-medium bg-blush px-2 py-0.5 rounded-sm">
+            {TYPE_LABELS[type]}
+          </span>
         ) : (
           <select
             value={type}
             onChange={(e) => setType(e.target.value as CardType)}
-            className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+            className={inputClass}
           >
             {(Object.keys(TYPE_LABELS) as CardType[]).map((t) => (
               <option key={t} value={t}>
@@ -211,24 +215,22 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
         )}
       </div>
 
-      {/* Front field — used by definition, scenario, theory_map, confusable_pair, fact_stat */}
       {type !== 'sequence' && (
         <div>
-          <label className="block text-sm font-medium mb-1">{frontLabel}</label>
+          <label className={labelClass}>{frontLabel}</label>
           <textarea
             value={front}
             onChange={(e) => setFront(e.target.value)}
             required
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+            className={inputClass}
           />
         </div>
       )}
 
-      {/* Back field — definition, scenario, theory_map */}
       {(type === 'definition' || type === 'scenario' || type === 'theory_map') && (
         <div>
-          <label className="block text-sm font-medium mb-1">
+          <label className={labelClass}>
             {type === 'definition' && 'Back (definition / answer)'}
             {type === 'scenario' && 'Back (concept + why)'}
             {type === 'theory_map' && 'Back (concepts / contributions)'}
@@ -238,101 +240,101 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
             onChange={(e) => setBack(e.target.value)}
             required
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+            className={inputClass}
           />
         </div>
       )}
 
-      {/* Confusable-pair fields */}
       {type === 'confusable_pair' && (
         <>
           <div>
-            <label className="block text-sm font-medium mb-1">Concept A</label>
+            <label className={labelClass}>Concept A</label>
             <input
               type="text"
               value={conceptA}
               onChange={(e) => setConceptA(e.target.value)}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Concept B</label>
+            <label className={labelClass}>Concept B</label>
             <input
               type="text"
               value={conceptB}
               onChange={(e) => setConceptB(e.target.value)}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+              className={inputClass}
             />
           </div>
           <fieldset>
-            <legend className="text-sm font-medium mb-1">Correct answer</legend>
+            <legend className="text-sm font-medium text-ink mb-1">Correct answer</legend>
             <div className="flex gap-4">
-              <label className="flex items-center gap-1 text-sm">
+              <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
                 <input
                   type="radio"
                   name="correct"
                   value="A"
                   checked={correct === 'A'}
                   onChange={() => { setCorrect('A'); setCorrectError(''); }}
+                  className="accent-primary"
                 />
                 A
               </label>
-              <label className="flex items-center gap-1 text-sm">
+              <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
                 <input
                   type="radio"
                   name="correct"
                   value="B"
                   checked={correct === 'B'}
                   onChange={() => { setCorrect('B'); setCorrectError(''); }}
+                  className="accent-primary"
                 />
                 B
               </label>
             </div>
             {correctError && (
-              <p className="text-sm text-red-600 mt-1">{correctError}</p>
+              <p className="text-sm text-danger mt-1">{correctError}</p>
             )}
           </fieldset>
           <div>
-            <label className="block text-sm font-medium mb-1">Explanation</label>
+            <label className={labelClass}>Explanation</label>
             <textarea
               value={explanation}
               onChange={(e) => setExplanation(e.target.value)}
               required
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+              className={inputClass}
             />
           </div>
         </>
       )}
 
-      {/* Fact-stat fields */}
       {type === 'fact_stat' && (
         <>
           <div>
-            <label className="block text-sm font-medium mb-1">Value (the answer tested)</label>
+            <label className={labelClass}>Value (the answer tested)</label>
             <input
               type="text"
               value={value}
               onChange={(e) => setValue(e.target.value)}
               required
               placeholder='e.g. "60%" or "0-6 weeks"'
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Note (optional)</label>
+            <label className={labelClass}>Note (optional)</label>
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="One line of context shown on reveal"
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
               <input
                 type="checkbox"
                 checked={inSet}
@@ -340,6 +342,7 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
                   setInSet(e.target.checked);
                   if (!e.target.checked) setSumWarning('');
                 }}
+                className="accent-primary"
               />
               Part of a set (enable sum-check)
             </label>
@@ -347,17 +350,17 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
           {inSet && (
             <>
               <div>
-                <label className="block text-sm font-medium mb-1">Set label</label>
+                <label className={labelClass}>Set label</label>
                 <input
                   type="text"
                   value={setLabel}
                   onChange={(e) => setSetLabel(e.target.value)}
                   placeholder='e.g. "Attachment classifications"'
-                  className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">
+                <label className={labelClass}>
                   Sibling values (other members' %, comma-separated)
                 </label>
                 <input
@@ -365,51 +368,50 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
                   value={siblingValuesStr}
                   onChange={(e) => setSiblingValuesStr(e.target.value)}
                   placeholder="e.g. 20, 15, 5"
-                  className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+                  className={inputClass}
                 />
               </div>
             </>
           )}
           {sumWarning && (
-            <p className="text-sm text-amber-600">{sumWarning}</p>
+            <p className="text-sm text-warn bg-warn-bg px-3 py-2 rounded-sm">{sumWarning}</p>
           )}
         </>
       )}
 
-      {/* Sequence fields */}
       {type === 'sequence' && (
         <>
           <div>
-            <label className="block text-sm font-medium mb-1">Title</label>
+            <label className={labelClass}>Title</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
               placeholder={'e.g. "Bowlby\'s phases of attachment"'}
-              className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Steps (in correct order)</label>
+            <label className={labelClass}>Steps (in correct order)</label>
             <div className="space-y-2">
               {steps.map((step, i) => (
                 <div key={i} className="flex items-start gap-2">
-                  <span className="text-xs text-gray-400 pt-2 w-5 text-right shrink-0">{i + 1}</span>
+                  <span className="text-caption text-ink-faint pt-2.5 w-5 text-right shrink-0">{i + 1}</span>
                   <div className="flex-1 space-y-1">
                     <input
                       type="text"
                       value={step.label}
                       onChange={(e) => updateStep(i, 'label', e.target.value)}
                       placeholder="Step label"
-                      className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+                      className={inputClass}
                     />
                     <input
                       type="text"
                       value={step.range ?? ''}
                       onChange={(e) => updateStep(i, 'range', e.target.value)}
                       placeholder="Range (optional, e.g. 0-6 weeks)"
-                      className="w-full px-2 py-1 border border-gray-200 rounded text-xs text-gray-600"
+                      className="w-full px-3 py-1.5 border border-line-soft rounded-sm text-caption text-ink-soft bg-white placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                   </div>
                   <div className="flex flex-col gap-1 shrink-0">
@@ -417,7 +419,7 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
                       type="button"
                       onClick={() => moveStep(i, -1)}
                       disabled={i === 0}
-                      className="px-1 py-0.5 text-xs border border-gray-300 rounded disabled:opacity-30"
+                      className="px-1.5 py-0.5 text-caption border border-line rounded-sm text-ink-soft disabled:opacity-30 hover:bg-cream-deep transition-colors"
                     >
                       &uarr;
                     </button>
@@ -425,14 +427,14 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
                       type="button"
                       onClick={() => moveStep(i, 1)}
                       disabled={i === steps.length - 1}
-                      className="px-1 py-0.5 text-xs border border-gray-300 rounded disabled:opacity-30"
+                      className="px-1.5 py-0.5 text-caption border border-line rounded-sm text-ink-soft disabled:opacity-30 hover:bg-cream-deep transition-colors"
                     >
                       &darr;
                     </button>
                     <button
                       type="button"
                       onClick={() => removeStep(i)}
-                      className="px-1 py-0.5 text-xs border border-red-300 text-red-600 rounded"
+                      className="px-1.5 py-0.5 text-caption border border-danger/40 text-danger rounded-sm hover:bg-danger-bg transition-colors"
                     >
                       &times;
                     </button>
@@ -443,12 +445,12 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
             <button
               type="button"
               onClick={addStep}
-              className="mt-2 px-3 py-1 text-xs rounded border border-gray-300 hover:bg-gray-50"
+              className="mt-2 px-3 py-1 text-xs rounded-sm border border-line text-ink-soft hover:bg-cream-deep transition-colors"
             >
               + Add step
             </button>
             {stepsError && (
-              <p className="text-sm text-red-600 mt-1">{stepsError}</p>
+              <p className="text-sm text-danger mt-1">{stepsError}</p>
             )}
           </div>
         </>
@@ -458,13 +460,13 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 text-sm rounded border border-gray-300 hover:bg-gray-50"
+          className="px-4 py-2 text-sm rounded-sm border border-line text-ink-soft hover:bg-cream-deep transition-colors"
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="px-4 py-2 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+          className="px-4 py-2 text-sm rounded-sm bg-primary text-white hover:bg-primary-hover active:bg-primary-active transition-colors"
         >
           {isEdit ? 'Save changes' : 'Add card'}
         </button>

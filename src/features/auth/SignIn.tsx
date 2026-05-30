@@ -34,14 +34,14 @@ export default function SignIn({ onSkip }: SignInProps) {
 
   if (magicLinkSent) {
     return (
-      <div className="max-w-sm mx-auto p-6 text-center">
-        <h1 className="text-2xl font-bold mb-4">Check your email</h1>
-        <p className="text-sm text-gray-600 mb-6">
-          We sent a sign-in link to <strong>{email}</strong>. Click it to continue.
+      <div className="max-w-sm mx-auto px-6 py-16 text-center">
+        <h1 className="text-h1 font-heading font-semibold text-ink mb-4">Check your email</h1>
+        <p className="text-sm text-ink-soft mb-6">
+          We sent a sign-in link to <strong className="text-ink">{email}</strong>. Click it to continue.
         </p>
         <button
           onClick={() => setMagicLinkSent(false)}
-          className="text-sm text-blue-600 hover:underline"
+          className="text-sm text-primary hover:text-primary-hover transition-colors"
         >
           Use a different method
         </button>
@@ -50,23 +50,23 @@ export default function SignIn({ onSkip }: SignInProps) {
   }
 
   return (
-    <div className="max-w-sm mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-2">Sign in</h1>
-      <p className="text-sm text-gray-500 mb-6">
+    <div className="max-w-sm mx-auto px-6 py-16">
+      <h1 className="text-h1 font-heading font-semibold text-ink mb-2">Sign in</h1>
+      <p className="text-sm text-ink-soft mb-8">
         Sign in to back up your data to the cloud.
       </p>
 
       <button
         onClick={handleGoogle}
-        className="w-full py-3 text-sm rounded border border-gray-300 hover:bg-gray-50 mb-4"
+        className="w-full py-3 text-sm rounded-sm border border-line bg-white text-ink hover:bg-cream-deep transition-colors mb-4"
       >
         Continue with Google
       </button>
 
       <div className="flex items-center gap-3 mb-4">
-        <hr className="flex-1 border-gray-200" />
-        <span className="text-xs text-gray-400">or</span>
-        <hr className="flex-1 border-gray-200" />
+        <hr className="flex-1 border-line-soft" />
+        <span className="text-caption text-ink-faint">or</span>
+        <hr className="flex-1 border-line-soft" />
       </div>
 
       <form onSubmit={handleMagicLink} className="space-y-3">
@@ -76,23 +76,23 @@ export default function SignIn({ onSkip }: SignInProps) {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email address"
           required
-          className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-4 py-2 border border-line rounded-sm text-sm bg-white text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <button
           type="submit"
-          className="w-full py-3 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+          className="w-full py-3 text-sm rounded-sm bg-primary text-white hover:bg-primary-hover active:bg-primary-active transition-colors"
         >
           Send magic link
         </button>
       </form>
 
       {error && (
-        <p className="text-sm text-red-600 mt-3">{error}</p>
+        <p className="text-sm text-danger mt-3">{error}</p>
       )}
 
       <button
         onClick={onSkip}
-        className="w-full mt-6 text-sm text-gray-400 hover:text-gray-600"
+        className="w-full mt-8 text-sm text-ink-faint hover:text-ink-soft transition-colors"
       >
         Continue without signing in
       </button>

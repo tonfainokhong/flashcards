@@ -26,8 +26,8 @@ export default function ConfusablePairStudy({
 
   return (
     <div>
-      <div className="border border-gray-200 rounded p-6 mb-6">
-        <p className="text-base mb-6">{card.front}</p>
+      <div className="bg-white border border-line-soft rounded-md shadow-md p-8 mb-6">
+        <p className="text-base text-ink mb-6">{card.front}</p>
 
         <div className="space-y-2">
           {(['A', 'B'] as const).map((option) => {
@@ -35,15 +35,15 @@ export default function ConfusablePairStudy({
             const isThisChosen = chosen === option;
             const isThisCorrect = option === card.correct;
 
-            let style = 'w-full text-left px-4 py-3 text-sm rounded border ';
+            let style = 'w-full text-left px-4 py-3 text-sm rounded-sm border transition-colors ';
             if (chosen === null) {
-              style += 'border-gray-300 hover:bg-gray-50 cursor-pointer';
+              style += 'border-line bg-white text-ink hover:bg-blush cursor-pointer';
             } else if (isThisCorrect) {
-              style += 'border-green-500 bg-green-50';
+              style += 'border-success bg-success-bg text-ink';
             } else if (isThisChosen) {
-              style += 'border-red-500 bg-red-50';
+              style += 'border-danger bg-danger-bg text-ink';
             } else {
-              style += 'border-gray-200 opacity-60';
+              style += 'border-line-soft text-ink-faint opacity-60';
             }
 
             return (
@@ -53,7 +53,7 @@ export default function ConfusablePairStudy({
                 disabled={chosen !== null}
                 className={style}
               >
-                <span className="font-medium mr-2">{option}.</span>
+                <span className="font-medium text-accent mr-2">{option}.</span>
                 {label}
               </button>
             );
@@ -61,11 +61,11 @@ export default function ConfusablePairStudy({
         </div>
 
         {chosen !== null && (
-          <div className="mt-4 pt-4 border-t border-gray-200">
-            <p className="text-sm font-medium mb-1">
+          <div className="mt-6 pt-6 border-t border-line-soft">
+            <p className={`text-sm font-medium mb-1 ${isCorrect ? 'text-success' : 'text-danger'}`}>
               {isCorrect ? 'Correct' : 'Incorrect'}
             </p>
-            <p className="text-sm">{card.explanation}</p>
+            <p className="text-sm text-ink-soft">{card.explanation}</p>
           </div>
         )}
       </div>
@@ -73,7 +73,7 @@ export default function ConfusablePairStudy({
       {chosen !== null && (
         <button
           onClick={onDone}
-          className="w-full py-3 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+          className="w-full py-3 text-sm rounded-sm bg-primary text-white hover:bg-primary-hover transition-colors"
         >
           Next
         </button>
