@@ -1,7 +1,8 @@
-import { IdbStorageProvider } from './local/idb';
+import { SyncStorageProvider } from './sync';
 import type { StorageProvider } from './StorageProvider';
 
 export type { StorageProvider };
+export type { AuthState, SyncStatus } from './StorageProvider';
 
-const storage: StorageProvider = new IdbStorageProvider();
+const storage: StorageProvider = new SyncStorageProvider();
 export default storage;

@@ -22,7 +22,9 @@ export default function CardForm({ deckId, existingCard, onSave, onCancel }: Car
   const isEdit = !!existingCard;
 
   const [type, setType] = useState<CardType>(existingCard?.type ?? 'definition');
-  const [front, setFront] = useState(existingCard?.front ?? '');
+  const [front, setFront] = useState(
+    existingCard && existingCard.type !== 'sequence' ? existingCard.front : '',
+  );
   const [back, setBack] = useState(
     existingCard && existingCard.type !== 'confusable_pair' && existingCard.type !== 'fact_stat' && existingCard.type !== 'sequence'
       ? existingCard.back

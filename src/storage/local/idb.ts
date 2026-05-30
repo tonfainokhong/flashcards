@@ -1,6 +1,5 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import type { Deck, Card, ReviewLog, SyncMeta, AppData } from '../../types/schema';
-import { NotImplemented, type StorageProvider } from '../StorageProvider';
 
 const DB_NAME = 'cachito-flashcards';
 const DB_VERSION = 1;
@@ -41,7 +40,7 @@ async function getDb(): Promise<IDBPDatabase<CachitoDB>> {
   return db;
 }
 
-export class IdbStorageProvider implements StorageProvider {
+export class IdbStorageProvider {
   // --- Deck CRUD (M1) ---
 
   async getDecks(): Promise<Deck[]> {
@@ -139,23 +138,76 @@ export class IdbStorageProvider implements StorageProvider {
       .sort((a, b) => new Date(a.fsrs.due).getTime() - new Date(b.fsrs.due).getTime());
   }
 
-  // --- Sync meta (later milestone) ---
+  // --- Sync meta (M5) ---
 
   async getSyncMeta(): Promise<SyncMeta> {
-    throw new NotImplemented('getSyncMeta');
+    const db = await getDb();
+    const meta = await db.get('meta', 'syncMeta') as SyncMeta | undefined;
+    return meta ?? { ownerId: null, lastSyncedAt: null, pendingChanges: false };
   }
 
-  async setSyncMeta(_meta: SyncMeta): Promise<void> {
-    throw new NotImplemented('setSyncMeta');
+  async setSyncMeta(meta: SyncMeta): Promise<void> {
+    const db = await getDb();
+    await db.put('meta', meta, 'syncMeta');
   }
 
-  // --- Export/Import (later milestone) ---
+  // --- Export/Import (M5) ---
 
   async exportAll(): Promise<AppData> {
-    throw new NotImplemented('exportAll');
+    const db = await getDb();
+    const [decks, cards, reviewLogs] = await Promise.all([
+      db.getAll('decks'),
+      db.getAll('cards'),
+      db.getAll('reviewLogs'),
+    ]);
+    return { decks, cards, reviewLogs, schemaVersion: SCHEMA_VERSION };
   }
 
-  async importAll(_data: AppData): Promise<void> {
-    throw new NotImplemented('importAll');
+  async importAll(data: AppData): Promise<void> {
+    const db = await getDb();
+    const tx = db.transaction(['decks', 'cards', 'reviewLogs', 'meta'], 'readwrite');
+    const deckStore = tx.objectStore('decks');
+    const cardStore = tx.objectStore('cards');
+    const logStore = tx.objectStore('reviewLogs');
+
+    await deckStore.clear();
+    await cardStore.clear();
+    await logStore.clear();
+
+    for (const deck of data.decks) await deckStore.put(deck);
+    for (const card of data.cards) await cardStore.put(card);
+    for (const log of data.reviewLogs) await logStore.put(log);
+
+    await tx.objectStore('meta').put({ schemaVersion: SCHEMA_VERSION }, 'schemaVersion');
+    await tx.done;
+  }
+
+  // --- Bulk read for sync ---
+
+  async getAllCards(): Promise<Card[]> {
+    const db = await getDb();
+    return db.getAll('cards');
+  }
+
+  async getAllReviewLogs(): Promise<ReviewLog[]> {
+    const db = await getDb();
+    return db.getAll('reviewLogs');
+  }
+
+  // --- Bulk put for sync reconciliation ---
+
+  async putDeck(deck: Deck): Promise<void> {
+    const db = await getDb();
+    await db.put('decks', deck);
+  }
+
+  async putCard(card: Card): Promise<void> {
+    const db = await getDb();
+    await db.put('cards', card);
+  }
+
+  async putReviewLog(log: ReviewLog): Promise<void> {
+    const db = await getDb();
+    await db.put('reviewLogs', log);
   }
 }

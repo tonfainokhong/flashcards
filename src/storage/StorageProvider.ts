@@ -1,11 +1,14 @@
 import type { Deck, Card, ReviewLog, SyncMeta, AppData } from '../types/schema';
 
-class NotImplemented extends Error {
-  constructor(method: string) {
-    super(`${method} is not implemented yet (scheduled for a later milestone).`);
-    this.name = 'NotImplemented';
-  }
-}
+export type AuthState = {
+  signedIn: false;
+} | {
+  signedIn: true;
+  userId: string;
+  email: string | null;
+};
+
+export type SyncStatus = 'idle' | 'syncing' | 'pending' | 'error' | 'offline';
 
 export interface StorageProvider {
   // --- Deck CRUD (M1) ---
@@ -34,9 +37,19 @@ export interface StorageProvider {
   getSyncMeta(): Promise<SyncMeta>;
   setSyncMeta(meta: SyncMeta): Promise<void>;
 
-  // --- Export/Import (M5) ---
+  // --- Export/Import ---
   exportAll(): Promise<AppData>;
   importAll(data: AppData): Promise<void>;
-}
 
-export { NotImplemented };
+  // --- Auth (M5) ---
+  signInWithGoogle(): Promise<void>;
+  signInWithMagicLink(email: string): Promise<void>;
+  signOut(): Promise<void>;
+  getAuthState(): Promise<AuthState>;
+  onAuthChange(cb: (state: AuthState) => void): () => void;
+
+  // --- Sync (M5) ---
+  syncNow(): Promise<void>;
+  getSyncStatus(): SyncStatus;
+  onSyncStatusChange(cb: (status: SyncStatus) => void): () => void;
+}
