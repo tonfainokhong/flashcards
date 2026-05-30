@@ -1,14 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { Card, CardType, Deck } from '../../types/schema';
+import type { Card, Deck } from '../../types/schema';
 import storage from '../../storage';
 import { rateCard, FsrsRating } from '../cards/fsrsScheduler';
+import ConfusablePairStudy from './ConfusablePairStudy';
+import SequenceStudy from './SequenceStudy';
 
 interface StudySessionProps {
   deckId: string;
   onExit: () => void;
 }
-
-const M3_TYPES: CardType[] = ['definition', 'scenario', 'theory_map', 'fact_stat'];
 
 type SessionPhase = 'loading' | 'front' | 'revealed' | 'done' | 'empty';
 
@@ -41,21 +41,17 @@ export default function StudySession({ deckId, onExit }: StudySessionProps) {
     ]);
     if (d) setDeck(d);
 
-    const supported = due.filter((c) => M3_TYPES.includes(c.type));
-
-    if (supported.length === 0) {
-      // Find next due card across all supported types to show "next review in X"
+    if (due.length === 0) {
       const allCards = await storage.getCardsByDeck(deckId);
-      const supportedCards = allCards.filter((c) => M3_TYPES.includes(c.type));
-      if (supportedCards.length > 0) {
-        const sorted = supportedCards.sort(
+      if (allCards.length > 0) {
+        const sorted = allCards.sort(
           (a, b) => new Date(a.fsrs.due).getTime() - new Date(b.fsrs.due).getTime(),
         );
         setNextDueAt(sorted[0].fsrs.due);
       }
       setPhase('empty');
     } else {
-      setQueue(supported);
+      setQueue(due);
       setPhase('front');
     }
   }, [deckId]);
@@ -68,6 +64,17 @@ export default function StudySession({ deckId, onExit }: StudySessionProps) {
 
   const handleReveal = () => {
     setPhase('revealed');
+  };
+
+  const handleCheckedDone = () => {
+    setReviewed((n) => n + 1);
+    const remaining = queue.slice(1);
+    if (remaining.length === 0) {
+      setPhase('done');
+    } else {
+      setQueue(remaining);
+      setPhase('front');
+    }
   };
 
   const handleRate = async (rating: FsrsRating) => {
@@ -108,13 +115,31 @@ export default function StudySession({ deckId, onExit }: StudySessionProps) {
       {phase === 'done' && <DoneSummary reviewed={reviewed} onExit={onExit} />}
 
       {(phase === 'front' || phase === 'revealed') && current && (
-        <CardStudyView
-          card={current}
-          revealed={phase === 'revealed'}
-          remaining={queue.length}
-          onReveal={handleReveal}
-          onRate={handleRate}
-        />
+        <>
+          <p className="text-xs text-gray-400 mb-4">
+            {queue.length} card{queue.length !== 1 ? 's' : ''} remaining
+          </p>
+          {current.type === 'confusable_pair' ? (
+            <ConfusablePairStudy
+              card={current}
+              storage={storage}
+              onDone={handleCheckedDone}
+            />
+          ) : current.type === 'sequence' ? (
+            <SequenceStudy
+              card={current}
+              storage={storage}
+              onDone={handleCheckedDone}
+            />
+          ) : (
+            <CardStudyView
+              card={current}
+              revealed={phase === 'revealed'}
+              onReveal={handleReveal}
+              onRate={handleRate}
+            />
+          )}
+        </>
       )}
     </div>
   );
@@ -173,13 +198,11 @@ function DoneSummary({
 function CardStudyView({
   card,
   revealed,
-  remaining,
   onReveal,
   onRate,
 }: {
   card: Card;
   revealed: boolean;
-  remaining: number;
   onReveal: () => void;
   onRate: (rating: FsrsRating) => void;
 }) {
@@ -187,8 +210,6 @@ function CardStudyView({
 
   return (
     <div>
-      <p className="text-xs text-gray-400 mb-4">{remaining} card{remaining !== 1 ? 's' : ''} remaining</p>
-
       <div className="border border-gray-200 rounded p-6 mb-6">
         {isFactStat ? (
           <FactStatFront card={card} revealed={revealed} />
@@ -222,7 +243,7 @@ function CardStudyView({
 }
 
 function FlipFront({ card, revealed }: { card: Card; revealed: boolean }) {
-  if (card.type === 'confusable_pair' || card.type === 'sequence') return null;
+  if (card.type === 'confusable_pair' || card.type === 'fact_stat' || card.type === 'sequence') return null;
   return (
     <>
       <p className="text-base">{card.front}</p>
